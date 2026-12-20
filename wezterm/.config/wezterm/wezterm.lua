@@ -161,6 +161,18 @@ wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_wid
     return wezterm.format(gradient_title)
 end)
 
+-- Let Neovim own its command palette; retain the terminal palette in shells.
+local function editor_shortcut(sequence, fallback)
+    return wezterm.action_callback(function(window, pane)
+        local process = (pane:get_foreground_process_name() or ""):match("([^/]+)$")
+        if process == "nvim" then
+            window:perform_action(act.SendString(sequence), pane)
+        else
+            window:perform_action(fallback, pane)
+        end
+    end)
+end
+
 config = {
     automatically_reload_config = true,
     background = {{
@@ -192,6 +204,14 @@ config = {
     font_size = 16.0,
     hide_mouse_cursor_when_typing = true,
     keys = {{
+        key = 'P',
+        mods = 'CTRL|ALT|SHIFT',
+        action = editor_shortcut("\x1b[25~", act.ActivateCommandPalette)
+    }, {
+        key = 'p',
+        mods = 'CMD',
+        action = editor_shortcut("\x1b[26~", act.ActivateCommandPalette)
+    }, {
         key = 'UpArrow',
         mods = 'SHIFT',
         action = act.ScrollByPage(-0.5)
